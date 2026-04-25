@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Validation Blueprint (Anti-Update-Gap)
+    function isValidProfile(data) {
+      let requiredKeys = ['id', 'username', 'platform', 'prediction', 'confidence', 'blockchainHash', 'timestamp', 'ownerId', 'followers', 'following', 'posts', 'bio'];
+      let optionalKeys = ['profileImageUrl'];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(requiredKeys.concat(optionalKeys))
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 100
+        && data.platform in ['x', 'instagram', 'facebook', 'tiktok', 'linkedin', 'youtube', 'other']
+        && data.prediction in ['REAL', 'FAKE']
+        && data.confidence is number && data.confidence >= 0 && data.confidence <= 1
+        && data.blockchainHash is string && data.blockchainHash.size() >= 64 && data.blockchainHash.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.followers is number
+        && data.following is number
+        && data.posts is number
+        && data.bio is string
+        && (!data.keys().contains('profileImageUrl') || data.profileImageUrl is string);
+    }
+
+    // --- Collection Rules ---
+
+    match /profiles/{profileId} {
+      // 3. Path Variable Hardening
+      allow get: if isSignedIn() && isOwner(existing().ownerId);
+      
+      // 8. Secure List Queries (Query Enforcer)
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() 
+        && isValidId(profileId)
+        && isValidProfile(incoming())
+        && (incoming().timestamp == request.time || incoming().timestamp == request.time.toMillis());
+      
+      // Evidence is immutable in this forensic system
+      allow update, delete: if false;
+    }
+  }
+}

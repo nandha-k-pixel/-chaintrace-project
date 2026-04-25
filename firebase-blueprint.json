@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Investigative Profile",
+      "description": "Evidence data for a social media profile analysis.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "followers": { "type": "number" },
+        "following": { "type": "number" },
+        "posts": { "type": "number" },
+        "bio": { "type": "string" },
+        "platform": { "type": "string", "enum": ["x", "instagram", "facebook", "tiktok", "linkedin", "youtube", "other"] },
+        "prediction": { "type": "string", "enum": ["REAL", "FAKE"] },
+        "confidence": { "type": "number" },
+        "blockchainHash": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["username", "platform", "prediction", "confidence", "blockchainHash", "timestamp", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": "Profile",
+      "description": "Collection of investigated social media profiles."
+    }
+  }
+}
