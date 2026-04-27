@@ -12,3 +12,16 @@
     @apply bg-[#09090b] text-slate-200 antialiased;
   }
 }
+body {
+  background: #050505;
+  color: white;
+}
+
+/* Neon glow */
+.glow-red {
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+}
+
+.glow-green {
+  box-shadow: 0 0 10px rgba(0, 255, 100, 0.5);
+}

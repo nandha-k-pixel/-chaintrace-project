@@ -137,6 +137,20 @@
       "blockchainHash": "0x9673a5a7c67116bf9eae0b1cbab6929cc360f350f6ded439c5563d37fbd9aee4",
       "timestamp": 1777093385724,
       "profileImageUrl": "/uploads/00e18cac8170f56597fc3b5740da59c7"
+    },
+    {
+      "id": "30ae95a7113795adb87c09be1f58347e",
+      "username": "__smiley__kavi__",
+      "platform": "instagram",
+      "followers": 166,
+      "following": 122,
+      "posts": 0,
+      "bio": "hd",
+      "prediction": "FAKE",
+      "confidence": 0.6,
+      "blockchainHash": "0xf92ced94b25e680714dcd1addbd5a6914e701d29a6142c1f8439bceeddc0ad3b",
+      "timestamp": 1777266452173,
+      "profileImageUrl": "/uploads/1b3d427760a2ca0ab6f18ff8bb94cb57"
     }
   ]
 }
